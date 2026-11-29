@@ -2228,11 +2228,11 @@
       try { localStorage.setItem(ACTIVE_CAT_STORAGE_KEY, currentCatKey); } catch (_) {}
 
       const st = catState();
-      if (!st.initializedPos) {
-        st.currentDayKey = getTodayDayKey();
-        st.currentIndex = getTargetWordIndexForDay(st.currentDayKey, currentCatKey);
-        st.initializedPos = true;
-      }
+      const todayKey = getTodayDayKey();
+      lastCheckedDateStr = getLocalDateStr();
+      st.currentDayKey = todayKey;
+      st.currentIndex = getTargetWordIndexForDay(todayKey, currentCatKey);
+      st.initializedPos = true;
 
       hideSettingsBtn();
       isEditMode = false;
@@ -2994,12 +2994,12 @@
       URL.revokeObjectURL(url);
     }
 
-    // 카테고리 탭 클릭 이벤트
+    // 카테고리 탭 클릭 이벤트 (현재 탭을 다시 선택해도 오늘 요일로 이동)
     categoryTabsEl.addEventListener('click', (e) => {
       const tab = e.target.closest('.cat-tab');
       if (!tab) return;
       const ck = tab.dataset.cat;
-      if (ck && ck !== currentCatKey) {
+      if (ck) {
         switchCategory(ck);
       }
     });
