@@ -49,7 +49,7 @@
       --radius-lg: 14px;
       --radius-md: 10px;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --sidebar-width: 280px;
+      --sidebar-width: 60vw;
       --slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -349,7 +349,7 @@
     }
     .tab-util-label { font-size: 10px; font-weight: 600; line-height: 1; opacity: 0.95; }
 
-    /* 기본(태블릿·PC) 레이아웃: 좌측 고정 사이드바 + 우측 본문 */
+    /* 기본(태블릿·PC) 레이아웃: 좌측 고정 사이드바(화면 약 60%) + 우측 본문 */
     .workspace {
       display: flex; flex-direction: row; flex: 1; min-height: 0;
       position: relative; overflow: hidden;
@@ -1282,7 +1282,7 @@
 
     /* 중소형 태블릿 세로 화면 보정 (741px ~ 920px) */
     @media (max-width: 920px) and (min-width: 741px) {
-      :root { --sidebar-width: 240px; }
+      :root { --sidebar-width: 60vw; }
       .page-toolbar { padding: 12px 20px 10px; }
       .book-page { --page-pad-x: 24px; padding: 0 var(--page-pad-x) 40px; }
       .book-title-wrap { padding: 16px var(--page-pad-x) 13px; }
@@ -1290,8 +1290,9 @@
       .book-word-orig { font-size: 15px; }
     }
 
-    /* 모바일 전용 반응형 (<= 740px): 좌측 드로어 사이드바 */
+    /* 모바일 전용 반응형 (<= 740px): 좌측 드로어 사이드바(화면 60%) */
     @media (max-width: 740px) {
+      :root { --sidebar-width: 60vw; }
       .cat-tabs-strip { padding: 6px 12px 0 12px; gap: 5px; }
       .cat-tab {
         flex: 1 1 0;
@@ -1325,7 +1326,7 @@
 
       .sidebar {
         position: fixed; top: 0; left: 0; bottom: 0;
-        width: min(84vw, 310px);
+        width: 60vw;
         margin-left: 0 !important;
         transform: translate3d(-100%, 0, 0);
         box-shadow: 8px 0 28px rgba(15, 23, 42, 0.22);
@@ -3299,6 +3300,8 @@
       let startedInBottomZone = false;
       let dragMode = null; // 'sidebar-open' | 'sidebar-close' | 'category' | null
 
+      const getSidebarDragWidth = () => sidebarEl.offsetWidth || Math.round(window.innerWidth * 0.6);
+
       const cleanupDragVisuals = () => {
         if (dragMode === 'sidebar-open' || dragMode === 'sidebar-close') {
           sidebarEl.classList.remove('is-dragging');
@@ -3406,13 +3409,13 @@
         if (lockedAxis !== 'x') return;
 
         if (dragMode === 'sidebar-open') {
-          const sidebarW = sidebarEl.offsetWidth || 280;
+          const sidebarW = getSidebarDragWidth();
           const clampedDx = Math.max(0, Math.min(sidebarW, dx));
           const progress = clampedDx / sidebarW;
           sidebarEl.style.transform = `translate3d(${clampedDx - sidebarW}px, 0, 0)`;
           sidebarBackdropEl.style.opacity = String(progress.toFixed(3));
         } else if (dragMode === 'sidebar-close') {
-          const sidebarW = sidebarEl.offsetWidth || 280;
+          const sidebarW = getSidebarDragWidth();
           const clampedDx = Math.min(0, Math.max(-sidebarW, dx));
           const progress = 1 + clampedDx / sidebarW;
           sidebarEl.style.transform = `translate3d(${clampedDx}px, 0, 0)`;
@@ -3444,7 +3447,7 @@
         const currentDragMode = dragMode;
 
         if (currentDragMode === 'sidebar-open') {
-          const sidebarW = sidebarEl.offsetWidth || 280;
+          const sidebarW = getSidebarDragWidth();
           cleanupDragVisuals();
           if (dx > sidebarW * 0.32 || isQuickFlick) {
             openSidebar();
@@ -3458,7 +3461,7 @@
         }
 
         if (currentDragMode === 'sidebar-close') {
-          const sidebarW = sidebarEl.offsetWidth || 280;
+          const sidebarW = getSidebarDragWidth();
           cleanupDragVisuals();
           if (dx < -sidebarW * 0.28 || (dx < 0 && isQuickFlick)) {
             closeMobileSidebar();
