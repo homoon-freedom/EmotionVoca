@@ -50,6 +50,7 @@
       --radius-md: 10px;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
       --sidebar-width: 280px;
+      --slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* 카테고리별 테마 (탭색 = 타이틀/헤더 배경색 동일 + 본문 타이틀 색 조화) */
@@ -203,7 +204,7 @@
       opacity: 0.78;
       transform: translateY(1px);
       box-shadow: inset 0 -4px 7px rgba(0, 0, 0, 0.22);
-      transition: opacity 0.16s ease, transform 0.16s ease, padding 0.16s ease, box-shadow 0.16s ease;
+      transition: opacity 0.22s var(--slide-ease), transform 0.22s var(--slide-ease), padding 0.22s var(--slide-ease), box-shadow 0.22s var(--slide-ease);
     }
     .cat-tab[data-cat="word"]    { --tab-bg: #101828; }
     .cat-tab[data-cat="emotion"] { --tab-bg: #15803d; }
@@ -226,7 +227,7 @@
       box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.10);
     }
 
-    /* 폴더 탭 하단 바깥쪽 부드러운 곡선 연결 (이미지 스케치 형태 구현) */
+    /* 폴더 탭 하단 바깥쪽 부드러운 곡선 연결 */
     .cat-tab.active::before,
     .cat-tab.active::after {
       content: "";
@@ -256,7 +257,7 @@
       position: relative;
       z-index: 30;
       user-select: none;
-      transition: background-color 0.18s ease, border-color 0.18s ease;
+      transition: background-color 0.24s var(--slide-ease), border-color 0.24s var(--slide-ease);
     }
 
     .header-bar {
@@ -283,11 +284,11 @@
       position: relative;
       z-index: 2;
       transition:
-        max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.2s ease,
-        margin-right 0.24s ease,
-        padding-right 0.24s ease,
-        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        max-width 0.28s var(--slide-ease),
+        opacity 0.22s ease,
+        margin-right 0.28s var(--slide-ease),
+        padding-right 0.28s var(--slide-ease),
+        transform 0.28s var(--slide-ease),
         border-color 0.2s ease;
     }
     .header-util-fixed.is-revealed {
@@ -318,7 +319,7 @@
       background: var(--day-tab-bg);
       color: var(--day-tab-text);
       font-family: inherit; cursor: pointer;
-      transition: all 0.16s ease;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.22s var(--slide-ease), transform 0.18s var(--slide-ease);
     }
     .day-tab:hover { background: var(--day-tab-hover); color: #ffffff; }
     .day-tab.active {
@@ -358,6 +359,11 @@
     .sidebar-backdrop {
       display: none; position: fixed; inset: 0;
       background: rgba(15, 23, 42, 0.45); z-index: 35;
+      opacity: 0;
+      transition: opacity 0.3s var(--slide-ease);
+    }
+    .sidebar-backdrop.is-dragging {
+      transition: none;
     }
 
     .sidebar {
@@ -366,7 +372,11 @@
       border-right: 1px solid var(--border-light);
       display: flex; flex-direction: column; flex-shrink: 0;
       z-index: 20;
-      transition: margin-left 0.22s ease, transform 0.24s ease;
+      will-change: transform, margin-left;
+      transition: margin-left 0.32s var(--slide-ease), transform 0.34s var(--slide-ease);
+    }
+    .sidebar.is-dragging {
+      transition: none !important;
     }
     .sidebar.collapsed {
       margin-left: calc(var(--sidebar-width) * -1);
@@ -415,7 +425,7 @@
       width: 100%; text-align: left; display: flex; align-items: center; gap: 10px;
       padding: 9px 10px; margin-bottom: 4px; border-radius: var(--radius-md);
       border: 1px solid transparent; background: transparent;
-      cursor: pointer; font-family: inherit; transition: all 0.14s ease;
+      cursor: pointer; font-family: inherit; transition: all 0.16s ease;
     }
     .word-item:hover { background: #ffffff; border-color: #e2e8f0; }
     .word-item.is-read {
@@ -479,16 +489,19 @@
       color: #e11d48; line-height: 1;
     }
 
-    /* 본문 영역 */
+    /* 본문 영역 및 부드러운 페이지 슬라이딩 */
     .main-content {
-      flex: 1; min-width: 0; overflow-y: auto;
+      flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden;
       padding: 0 0 48px;
       -webkit-overflow-scrolling: touch;
       background: #ffffff;
+      position: relative;
     }
     .content-container {
       width: 100%; max-width: 100%; margin: 0;
       display: flex; flex-direction: column; gap: 0;
+      position: relative;
+      overflow-x: hidden;
     }
     .page-toolbar {
       display: flex; align-items: center; justify-content: space-between;
@@ -496,12 +509,14 @@
       padding: 14px 28px 12px;
       border-bottom: 1px solid #f1f5f9;
       background: #ffffff;
+      position: relative;
+      z-index: 15;
     }
     .toolbar-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .toolbar-day-pill {
       background: var(--toolbar-pill-bg); color: #ffffff; font-size: 12px;
       font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      transition: background-color 0.18s ease;
+      transition: background-color 0.24s var(--slide-ease);
     }
     .toolbar-theme { font-size: 13.5px; font-weight: 600; color: var(--text-secondary); }
 
@@ -511,7 +526,7 @@
       border: 1px solid var(--border-light); background: #f8fafc;
       color: var(--text-secondary); font-size: 12.5px; font-weight: 700;
       font-family: inherit; cursor: pointer; margin-right: 2px;
-      transition: all 0.14s ease;
+      transition: all 0.16s ease;
     }
     .nav-order-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
     .nav-order-btn.is-read {
@@ -523,8 +538,10 @@
       padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-light);
       background: #ffffff; color: var(--text-primary); font-size: 13px;
       font-weight: 600; font-family: inherit; cursor: pointer; box-shadow: var(--shadow-sm);
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
     }
     .nav-btn:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
+    .nav-btn:active:not(:disabled) { transform: scale(0.97); }
     .nav-btn:disabled { opacity: 0.4; cursor: default; }
     .nav-btn.edit-btn { border-color: #c7d2fe; background: #eef2ff; color: #3730a3; }
     .nav-btn.today-btn { border-color: var(--book-teal-line); background: #f8fafc; color: var(--book-teal); }
@@ -541,6 +558,13 @@
       font-size: 11.5px; font-weight: 700; line-height: 1;
     }
 
+    .book-page-viewport {
+      position: relative;
+      width: 100%;
+      overflow-x: clip;
+      overflow-y: visible;
+    }
+
     .book-page {
       --page-pad-x: 34px;
       background: #ffffff;
@@ -548,6 +572,36 @@
       border-radius: 0;
       padding: 0 var(--page-pad-x) 46px;
       box-shadow: none;
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+    }
+
+    /* 이전 페이지가 빠져나가는 고스트 레이어 */
+    .book-page-ghost {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: #ffffff;
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+    }
+    .book-page-ghost .book-title-wrap {
+      position: relative;
+      top: auto;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    /* 카테고리 탭 드래그 실시간 반응 */
+    .workspace.is-cat-dragging .main-content {
+      transition: none !important;
     }
 
     /* 어휘·원어 + 우측 즐겨찾기(하트) 상단 고정 + 좌측에서 우측까지 꽉 채우는 얇은 하단 줄 */
@@ -563,7 +617,7 @@
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       border-bottom: 1px solid var(--book-teal-line);
-      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+      transition: box-shadow 0.2s ease, border-color 0.24s var(--slide-ease);
     }
     .book-title-wrap.is-stuck {
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
@@ -575,7 +629,7 @@
     .book-word-kr {
       display: inline-block; margin: 0; font-size: 30px; font-weight: 800;
       color: var(--book-teal); letter-spacing: -0.025em; line-height: 1.25;
-      transition: color 0.18s ease;
+      transition: color 0.24s var(--slide-ease);
     }
     .book-word-orig { font-size: 16px; font-weight: 500; color: var(--book-orig); }
     .title-fav-btn {
@@ -1222,7 +1276,7 @@
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: #0f172a; color: #ffffff; padding: 10px 18px; border-radius: 999px;
       font-size: 13.5px; font-weight: 600; opacity: 0; pointer-events: none;
-      transition: all 0.22s ease; z-index: 60; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+      transition: all 0.24s var(--slide-ease); z-index: 60; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -1236,7 +1290,7 @@
       .book-word-orig { font-size: 15px; }
     }
 
-    /* 모바일 전용 반응형 (<= 740px): 목록 아이콘 클릭 시 좌측 드로어로 사이드바 표시 */
+    /* 모바일 전용 반응형 (<= 740px): 좌측 드로어 사이드바 */
     @media (max-width: 740px) {
       .cat-tabs-strip { padding: 6px 12px 0 12px; gap: 5px; }
       .cat-tab {
@@ -1273,12 +1327,12 @@
         position: fixed; top: 0; left: 0; bottom: 0;
         width: min(84vw, 310px);
         margin-left: 0 !important;
-        transform: translateX(-100%);
+        transform: translate3d(-100%, 0, 0);
         box-shadow: 8px 0 28px rgba(15, 23, 42, 0.22);
         z-index: 40;
       }
-      .sidebar.open { transform: translateX(0); }
-      .sidebar-backdrop.open { display: block; }
+      .sidebar.open { transform: translate3d(0, 0, 0); }
+      .sidebar-backdrop.open { display: block; opacity: 1; }
       .sidebar-close-btn { display: inline-flex; }
 
       .main-content { padding: 0 0 42px; }
@@ -1303,6 +1357,12 @@
       .fav-modal-body { padding: 12px 12px 18px; }
       .answer-input-wrap { padding-left: 8px; gap: 8px; }
       .answer-like-badge { width: 32px; height: 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .book-page, .book-page-ghost, .sidebar, .sidebar-backdrop, .cat-tab, .day-tab {
+        transition: none !important;
+      }
     }
   </style>
 </head>
@@ -1376,7 +1436,9 @@
             </div>
           </div>
 
-          <article class="book-page" id="bookPage"></article>
+          <div class="book-page-viewport" id="bookPageViewport">
+            <article class="book-page" id="bookPage"></article>
+          </div>
         </div>
       </main>
     </div>
@@ -1540,6 +1602,7 @@
     const nextWordBtn = document.getElementById('nextWordBtn');
     const qaListBtn = document.getElementById('qaListBtn');
     const favListBtn = document.getElementById('favListBtn');
+    const bookPageViewportEl = document.getElementById('bookPageViewport');
     const bookPageEl = document.getElementById('bookPage');
     const jsonFileInput = document.getElementById('jsonFileInput');
 
@@ -1569,6 +1632,102 @@
     const favSearchClearEl = document.getElementById('favSearchClear');
     const favListBodyEl = document.getElementById('favListBody');
     const toastEl = document.getElementById('toast');
+
+    // 부드러운 페이지 슬라이딩 엔진 (고스트 레이어 + 하드웨어 가속 translate3d)
+    const SLIDE_DURATION_MS = 320;
+    const SLIDE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    let activeSlideCleanupTimer = null;
+    let activeGhostEl = null;
+
+    function prefersReducedMotion() {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    function clearPageSlideAnimation() {
+      if (activeSlideCleanupTimer) {
+        clearTimeout(activeSlideCleanupTimer);
+        activeSlideCleanupTimer = null;
+      }
+      if (activeGhostEl && activeGhostEl.parentNode) {
+        activeGhostEl.parentNode.removeChild(activeGhostEl);
+      }
+      activeGhostEl = null;
+      bookPageEl.style.transition = '';
+      bookPageEl.style.transform = 'translate3d(0, 0, 0)';
+      bookPageEl.style.opacity = '1';
+    }
+
+    /**
+     * 페이지 본문 전환 시 슬라이딩 애니메이션 실행
+     * @param {number} direction 1: 다음(오른쪽에서 들어옴), -1: 이전(왼쪽에서 들어옴), 0: 즉시 렌더링
+     * @param {Function} renderFn 새 본문을 DOM에 렌더링하는 콜백
+     * @param {number} [initialOffsetPx=0] 드래그 후 이어서 놓았을 때의 시작 오프셋(px)
+     */
+    function animateBookPageTransition(direction, renderFn, initialOffsetPx = 0) {
+      clearPageSlideAnimation();
+
+      if (!direction || prefersReducedMotion() || !bookPageViewportEl || !bookPageEl.innerHTML.trim()) {
+        renderFn();
+        return;
+      }
+
+      const viewportWidth = Math.max(240, bookPageViewportEl.clientWidth || window.innerWidth);
+      const travelDistance = Math.min(viewportWidth * 0.42, 320);
+
+      // 현재 화면의 복제본(고스트)을 생성해 반대 방향으로 부드럽게 퇴장시킴
+      const ghost = bookPageEl.cloneNode(true);
+      ghost.removeAttribute('id');
+      ghost.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+      ghost.classList.add('book-page-ghost');
+      ghost.style.transform = `translate3d(${initialOffsetPx}px, 0, 0)`;
+      ghost.style.opacity = '1';
+      bookPageViewportEl.appendChild(ghost);
+      activeGhostEl = ghost;
+
+      // 새 페이지 내용 렌더링 후 진입 시작 위치 배치
+      renderFn();
+
+      const startX = direction > 0
+        ? Math.max(48, travelDistance + initialOffsetPx)
+        : Math.min(-48, -travelDistance + initialOffsetPx);
+
+      bookPageEl.style.transition = 'none';
+      bookPageEl.style.transform = `translate3d(${startX}px, 0, 0)`;
+      bookPageEl.style.opacity = '0.28';
+
+      // 강제 리플로우로 시작 프레임 확정
+      void bookPageEl.offsetWidth;
+
+      requestAnimationFrame(() => {
+        const exitX = direction > 0 ? -travelDistance * 0.55 : travelDistance * 0.55;
+
+        ghost.style.transition = `transform ${SLIDE_DURATION_MS}ms ${SLIDE_EASING}, opacity ${Math.round(SLIDE_DURATION_MS * 0.78)}ms ease`;
+        ghost.style.transform = `translate3d(${exitX}px, 0, 0)`;
+        ghost.style.opacity = '0';
+
+        bookPageEl.style.transition = `transform ${SLIDE_DURATION_MS}ms ${SLIDE_EASING}, opacity ${Math.round(SLIDE_DURATION_MS * 0.85)}ms ease`;
+        bookPageEl.style.transform = 'translate3d(0, 0, 0)';
+        bookPageEl.style.opacity = '1';
+      });
+
+      activeSlideCleanupTimer = setTimeout(() => {
+        clearPageSlideAnimation();
+        resizeAllAnswerTextareas();
+      }, SLIDE_DURATION_MS + 30);
+    }
+
+    function computeWordTransitionDirection(prevDayKey, prevIdx, nextDayKey, nextIdx) {
+      if (prevDayKey === nextDayKey) {
+        if (nextIdx > prevIdx) return 1;
+        if (nextIdx < prevIdx) return -1;
+        return 0;
+      }
+      const prevDayOrder = DAY_KEYS.indexOf(prevDayKey);
+      const nextDayOrder = DAY_KEYS.indexOf(nextDayKey);
+      if (nextDayOrder > prevDayOrder) return 1;
+      if (nextDayOrder < prevDayOrder) return -1;
+      return 0;
+    }
 
     // 현재 활성 카테고리 접근자
     function catCfg(ck = currentCatKey) { return CATEGORIES[ck] || CATEGORIES.word; }
@@ -2149,7 +2308,7 @@
     }
 
     function syncSidebarToggleButtonState() {
-      // 좌측 목록 아이콘이 제거되고 스와이프로 사이드바를 제어합니다.
+      // 스와이프로 사이드바 제어
     }
 
     function isSidebarOpen() {
@@ -2159,8 +2318,11 @@
     }
 
     function openSidebar() {
+      sidebarEl.classList.remove('is-dragging');
+      sidebarEl.style.transform = '';
+      sidebarBackdropEl.classList.remove('is-dragging');
+      sidebarBackdropEl.style.opacity = '';
       if (isMobileViewport()) {
-        if (sidebarEl.classList.contains('open')) return;
         sidebarEl.classList.add('open');
         sidebarBackdropEl.classList.add('open');
         scrollActiveWordIntoView();
@@ -2173,6 +2335,10 @@
     }
 
     function closeSidebar() {
+      sidebarEl.classList.remove('is-dragging');
+      sidebarEl.style.transform = '';
+      sidebarBackdropEl.classList.remove('is-dragging');
+      sidebarBackdropEl.style.opacity = '';
       if (isMobileViewport()) {
         closeMobileSidebar();
       } else {
@@ -2182,15 +2348,11 @@
       }
     }
 
-    function toggleSidebar() {
-      if (isSidebarOpen()) {
-        closeSidebar();
-      } else {
-        openSidebar();
-      }
-    }
-
     function closeMobileSidebar() {
+      sidebarEl.classList.remove('is-dragging');
+      sidebarEl.style.transform = '';
+      sidebarBackdropEl.classList.remove('is-dragging');
+      sidebarBackdropEl.style.opacity = '';
       sidebarEl.classList.remove('open');
       sidebarBackdropEl.classList.remove('open');
       syncSidebarToggleButtonState();
@@ -2222,8 +2384,12 @@
       favSearchInputEl.placeholder = `즐겨찾기 ${cfg.itemLabel} 검색...`;
     }
 
-    function switchCategory(newCatKey) {
+    function switchCategory(newCatKey, initialOffsetPx = 0) {
       if (!CATEGORIES[newCatKey]) return;
+      const prevIdx = CATEGORY_ORDER.indexOf(currentCatKey);
+      const nextIdx = CATEGORY_ORDER.indexOf(newCatKey);
+      const slideDir = nextIdx > prevIdx ? 1 : (nextIdx < prevIdx ? -1 : 0);
+
       currentCatKey = newCatKey;
       try { localStorage.setItem(ACTIVE_CAT_STORAGE_KEY, currentCatKey); } catch (_) {}
 
@@ -2238,7 +2404,7 @@
       isEditMode = false;
       searchInputEl.value = '';
       searchClearEl.style.display = 'none';
-      renderAll();
+      renderAll(slideDir, initialOffsetPx);
       scrollActiveDayTabIntoView();
       scrollActiveWordIntoView();
       mainContentEl.scrollTop = 0;
@@ -2256,16 +2422,21 @@
         btn.className = 'day-tab' + (day.key === st.currentDayKey ? ' active' : '');
         btn.innerHTML = `<span class="day-tab-name">${day.short}요일</span><span class="day-tab-sub">${day.sub}</span>`;
         btn.addEventListener('click', () => {
+          const prevDay = st.currentDayKey;
+          const prevIndex = st.currentIndex;
+          const targetIdx = getTargetWordIndexForDay(day.key);
+          const slideDir = computeWordTransitionDirection(prevDay, prevIndex, day.key, targetIdx);
+
           st.currentDayKey = day.key;
-          st.currentIndex = getTargetWordIndexForDay(day.key);
+          st.currentIndex = targetIdx;
           isEditMode = false;
           searchInputEl.value = '';
           searchClearEl.style.display = 'none';
           hideSettingsBtn();
-          renderAll();
+          renderAll(slideDir);
           scrollActiveDayTabIntoView();
           scrollActiveWordIntoView();
-          mainContentEl.scrollTop = 0;
+          mainContentEl.scrollTo({ top: 0, behavior: 'smooth' });
         });
         dayTabsEl.appendChild(btn);
       });
@@ -2333,10 +2504,11 @@
         });
 
         const selectWord = () => {
+          const slideDir = idx > st.currentIndex ? 1 : (idx < st.currentIndex ? -1 : 0);
           st.currentIndex = idx;
           isEditMode = false;
           renderSidebar();
-          renderDetail();
+          renderDetail(slideDir);
           if (isMobileViewport()) closeMobileSidebar();
           mainContentEl.scrollTo({ top: 0, behavior: 'smooth' });
         };
@@ -2442,7 +2614,7 @@
       }
     }
 
-    function renderDetail() {
+    function renderDetailContentImmediate() {
       const cfg = catCfg();
       const st = catState();
       const meta = getDayMeta(st.currentDayKey);
@@ -2504,7 +2676,7 @@
         `;
         document.getElementById('edCancelBtn').addEventListener('click', () => {
           isEditMode = false;
-          renderDetail();
+          renderDetail(0);
         });
         document.getElementById('edSaveBtn').addEventListener('click', () => {
           const updated = {
@@ -2523,7 +2695,7 @@
           saveCategoryStorage(currentCatKey, 'essays');
           isEditMode = false;
           renderSidebar();
-          renderDetail();
+          renderDetail(0);
           showToast('내용이 로컬스토리지에 저장되었습니다.');
         });
         return;
@@ -2608,7 +2780,7 @@
         });
         document.getElementById('inlineEditBtn').addEventListener('click', () => {
           isEditMode = true;
-          renderDetail();
+          renderDetail(0);
         });
         bindAnswerBoxEvents(key);
         return;
@@ -2641,11 +2813,15 @@
       updateStickyTitleShadow();
     }
 
-    function renderAll() {
+    function renderDetail(slideDirection = 0, initialOffsetPx = 0) {
+      animateBookPageTransition(slideDirection, renderDetailContentImmediate, initialOffsetPx);
+    }
+
+    function renderAll(slideDirection = 0, initialOffsetPx = 0) {
       renderCategoryTabs();
       renderDayTabs();
       renderSidebar();
-      renderDetail();
+      renderDetail(slideDirection, initialOffsetPx);
     }
 
     function scrollActiveWordIntoView() {
@@ -2680,7 +2856,7 @@
       settingsModalEl.classList.add('open');
     }
 
-    function syncToTodayAndNextWord(showNotice) {
+    function syncToTodayAndNextWord(showNotice, slideDirection = 0) {
       const todayDateStr = getLocalDateStr();
       const todayKey = getTodayDayKey();
       const cfg = catCfg();
@@ -2692,7 +2868,7 @@
       isEditMode = false;
       searchInputEl.value = '';
       searchClearEl.style.display = 'none';
-      renderAll();
+      renderAll(slideDirection);
       scrollActiveDayTabIntoView();
       scrollActiveWordIntoView();
       mainContentEl.scrollTop = 0;
@@ -2708,7 +2884,7 @@
       const todayDateStr = getLocalDateStr();
       if (lastCheckedDateStr && todayDateStr !== lastCheckedDateStr) {
         CATEGORY_ORDER.forEach(ck => { stateByCat[ck].initializedPos = false; });
-        syncToTodayAndNextWord(true);
+        syncToTodayAndNextWord(true, 1);
       }
     }
 
@@ -2994,7 +3170,7 @@
       URL.revokeObjectURL(url);
     }
 
-    // 카테고리 탭 클릭 이벤트 (현재 탭을 다시 선택해도 오늘 요일로 이동)
+    // 카테고리 탭 클릭 이벤트
     categoryTabsEl.addEventListener('click', (e) => {
       const tab = e.target.closest('.cat-tab');
       if (!tab) return;
@@ -3004,7 +3180,7 @@
       }
     });
 
-    // 숨겨진 설정 버튼(요일 바 좌→우 스와이프로 표시) & 사이드바 · 모달 이벤트
+    // 숨겨진 설정 버튼(요일 바 좌→우 스와이프로 표시)
     if (settingsBtnEl) settingsBtnEl.addEventListener('click', openSettingsModal);
 
     // 요일 영역(상단 헤더) 스와이프: 좌→우 스와이프 시 설정 버튼 표시, 우→좌 스와이프 시 숨김
@@ -3067,7 +3243,6 @@
       topHeaderEl.addEventListener('touchend', finishSwipe, { passive: true });
       topHeaderEl.addEventListener('touchcancel', reset, { passive: true });
 
-      // PC 마우스 드래그로도 동일하게 설정 버튼 표시/숨김 지원
       topHeaderEl.addEventListener('mousedown', (e) => {
         if (e.button !== 0 || isAnyModalOpen()) return;
         if (e.target && e.target.closest && e.target.closest('#settingsBtn')) return;
@@ -3098,7 +3273,6 @@
         }
       }, true);
 
-      // 설정 버튼이 열린 상태에서 상단 헤더 바깥을 누르면 자동으로 다시 숨김
       document.addEventListener('pointerdown', (e) => {
         if (!isSettingsBtnRevealed()) return;
         if (e.target && e.target.closest && e.target.closest('#topHeader')) return;
@@ -3108,9 +3282,9 @@
     sidebarBackdropEl.addEventListener('click', closeMobileSidebar);
     sidebarCloseBtn.addEventListener('click', closeMobileSidebar);
 
-    // 화면 영역별 스와이프 제스처:
-    // - 중앙·상단 (상위 65%): 좌→우 스와이프로 리스트 사이드바 열기 (열린 상태에서 우→좌로 닫기)
-    // - 하단 (하위 35%): 좌→우 스와이프로 왼쪽 탭 이동, 우→좌 스와이프로 오른쪽 탭 이동
+    // 화면 영역별 실시간 손가락 추적 스와이프 제스처:
+    // - 중앙·상단 (상위 65%): 좌→우 스와이프로 사이드바 열기 / 우→좌로 닫기 (실시간 드로어 추적)
+    // - 하단 (하위 35%): 좌→우 = 왼쪽 탭, 우→좌 = 오른쪽 탭 (실시간 페이지 추적 + 부드러운 슬라이딩 전환)
     (function setupWorkspaceSwipeGesture() {
       if (!workspaceEl) return;
       const BOTTOM_ZONE_START_RATIO = 0.65;
@@ -3123,27 +3297,48 @@
       let lockedAxis = null; // 'x' | 'y' | null
       let startedInSidebar = false;
       let startedInBottomZone = false;
+      let dragMode = null; // 'sidebar-open' | 'sidebar-close' | 'category' | null
+
+      const cleanupDragVisuals = () => {
+        if (dragMode === 'sidebar-open' || dragMode === 'sidebar-close') {
+          sidebarEl.classList.remove('is-dragging');
+          sidebarEl.style.transform = '';
+          sidebarBackdropEl.classList.remove('is-dragging');
+          sidebarBackdropEl.style.opacity = '';
+          if (!sidebarEl.classList.contains('open')) {
+            sidebarBackdropEl.style.display = '';
+          }
+        } else if (dragMode === 'category') {
+          workspaceEl.classList.remove('is-cat-dragging');
+          bookPageEl.style.transition = '';
+          bookPageEl.style.transform = 'translate3d(0, 0, 0)';
+          bookPageEl.style.opacity = '1';
+        }
+      };
 
       const reset = () => {
+        cleanupDragVisuals();
         tracking = false;
         lockedAxis = null;
         startedInSidebar = false;
         startedInBottomZone = false;
+        dragMode = null;
       };
 
-      const switchCategoryByOffset = (delta) => {
+      const switchCategoryByOffset = (delta, initialOffsetPx = 0) => {
         const curIdx = CATEGORY_ORDER.indexOf(currentCatKey);
-        if (curIdx === -1) return;
+        if (curIdx === -1) return false;
         const nextIdx = curIdx + delta;
         if (nextIdx < 0) {
           showToast(`첫 번째 탭(${catCfg(CATEGORY_ORDER[0]).label})입니다.`);
-          return;
+          return false;
         }
         if (nextIdx >= CATEGORY_ORDER.length) {
           showToast(`마지막 탭(${catCfg(CATEGORY_ORDER[CATEGORY_ORDER.length - 1]).label})입니다.`);
-          return;
+          return false;
         }
-        switchCategory(CATEGORY_ORDER[nextIdx]);
+        switchCategory(CATEGORY_ORDER[nextIdx], initialOffsetPx);
+        return true;
       };
 
       workspaceEl.addEventListener('touchstart', (e) => {
@@ -3165,6 +3360,7 @@
         startY = lastY = touch.clientY;
         startTime = Date.now();
         lockedAxis = null;
+        dragMode = null;
         startedInSidebar = !!(target && target.closest && target.closest('#sidebar'));
         startedInBottomZone = relY >= BOTTOM_ZONE_START_RATIO;
       }, { passive: true });
@@ -3180,13 +3376,55 @@
         const dx = lastX - startX;
         const dy = lastY - startY;
 
-        if (!lockedAxis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
-          if (Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (!lockedAxis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+          if (Math.abs(dx) > Math.abs(dy) * 1.35) {
             lockedAxis = 'x';
+            if ((isMobileViewport() && isSidebarOpen()) || startedInSidebar) {
+              if (isMobileViewport() && isSidebarOpen()) {
+                dragMode = 'sidebar-close';
+                sidebarEl.classList.add('is-dragging');
+                sidebarBackdropEl.classList.add('is-dragging');
+              }
+            } else if (startedInBottomZone) {
+              dragMode = 'category';
+              clearPageSlideAnimation();
+              workspaceEl.classList.add('is-cat-dragging');
+              bookPageEl.style.transition = 'none';
+            } else if (isMobileViewport() && !isSidebarOpen() && dx > 0) {
+              dragMode = 'sidebar-open';
+              sidebarEl.classList.add('is-dragging');
+              sidebarBackdropEl.style.display = 'block';
+              sidebarBackdropEl.classList.add('is-dragging');
+            }
           } else {
             lockedAxis = 'y';
             tracking = false;
+            return;
           }
+        }
+
+        if (lockedAxis !== 'x') return;
+
+        if (dragMode === 'sidebar-open') {
+          const sidebarW = sidebarEl.offsetWidth || 280;
+          const clampedDx = Math.max(0, Math.min(sidebarW, dx));
+          const progress = clampedDx / sidebarW;
+          sidebarEl.style.transform = `translate3d(${clampedDx - sidebarW}px, 0, 0)`;
+          sidebarBackdropEl.style.opacity = String(progress.toFixed(3));
+        } else if (dragMode === 'sidebar-close') {
+          const sidebarW = sidebarEl.offsetWidth || 280;
+          const clampedDx = Math.min(0, Math.max(-sidebarW, dx));
+          const progress = 1 + clampedDx / sidebarW;
+          sidebarEl.style.transform = `translate3d(${clampedDx}px, 0, 0)`;
+          sidebarBackdropEl.style.opacity = String(Math.max(0, progress).toFixed(3));
+        } else if (dragMode === 'category') {
+          const curIdx = CATEGORY_ORDER.indexOf(currentCatKey);
+          const atStart = curIdx <= 0 && dx > 0;
+          const atEnd = curIdx >= CATEGORY_ORDER.length - 1 && dx < 0;
+          const resistedDx = (atStart || atEnd) ? dx * 0.28 : dx * 0.65;
+          const fade = Math.max(0.55, 1 - Math.abs(resistedDx) / 560);
+          bookPageEl.style.transform = `translate3d(${resistedDx}px, 0, 0)`;
+          bookPageEl.style.opacity = String(fade.toFixed(3));
         }
       }, { passive: true });
 
@@ -3197,27 +3435,88 @@
         }
         const dx = lastX - startX;
         const dy = lastY - startY;
-        const dt = Date.now() - startTime;
-        const minDistance = 52;
-        const isValidSwipe = Math.abs(dx) >= minDistance
-          && Math.abs(dx) > Math.abs(dy) * 1.5
-          && dt <= 900;
+        const dt = Math.max(1, Date.now() - startTime);
+        const velocity = Math.abs(dx) / dt;
+        const isQuickFlick = velocity > 0.45 && Math.abs(dx) >= 34;
+        const isValidSwipe = (Math.abs(dx) >= 52 || isQuickFlick)
+          && Math.abs(dx) > Math.abs(dy) * 1.35;
+
+        const currentDragMode = dragMode;
+
+        if (currentDragMode === 'sidebar-open') {
+          const sidebarW = sidebarEl.offsetWidth || 280;
+          cleanupDragVisuals();
+          if (dx > sidebarW * 0.32 || isQuickFlick) {
+            openSidebar();
+          } else {
+            closeMobileSidebar();
+          }
+          tracking = false;
+          lockedAxis = null;
+          dragMode = null;
+          return;
+        }
+
+        if (currentDragMode === 'sidebar-close') {
+          const sidebarW = sidebarEl.offsetWidth || 280;
+          cleanupDragVisuals();
+          if (dx < -sidebarW * 0.28 || (dx < 0 && isQuickFlick)) {
+            closeMobileSidebar();
+          } else {
+            openSidebar();
+          }
+          tracking = false;
+          lockedAxis = null;
+          dragMode = null;
+          return;
+        }
+
+        if (currentDragMode === 'category') {
+          const curIdx = CATEGORY_ORDER.indexOf(currentCatKey);
+          const atStart = curIdx <= 0 && dx > 0;
+          const atEnd = curIdx >= CATEGORY_ORDER.length - 1 && dx < 0;
+          const currentOffset = (atStart || atEnd) ? dx * 0.28 : dx * 0.65;
+          workspaceEl.classList.remove('is-cat-dragging');
+
+          if (isValidSwipe) {
+            const moved = dx > 0
+              ? switchCategoryByOffset(-1, currentOffset)
+              : switchCategoryByOffset(1, currentOffset);
+            if (!moved) {
+              bookPageEl.style.transition = `transform 260ms ${SLIDE_EASING}, opacity 220ms ease`;
+              bookPageEl.style.transform = 'translate3d(0, 0, 0)';
+              bookPageEl.style.opacity = '1';
+              setTimeout(() => {
+                bookPageEl.style.transition = '';
+              }, 270);
+            }
+          } else {
+            bookPageEl.style.transition = `transform 260ms ${SLIDE_EASING}, opacity 220ms ease`;
+            bookPageEl.style.transform = 'translate3d(0, 0, 0)';
+            bookPageEl.style.opacity = '1';
+            setTimeout(() => {
+              bookPageEl.style.transition = '';
+            }, 270);
+          }
+
+          tracking = false;
+          lockedAxis = null;
+          dragMode = null;
+          return;
+        }
 
         if (isValidSwipe) {
-          // 모바일 드로어가 열려 있거나 사이드바 내부에서 우→좌 스와이프 시 사이드바 닫기 우선
           if ((isMobileViewport() && isSidebarOpen()) || startedInSidebar) {
             if (dx < 0 && isSidebarOpen()) {
               closeSidebar();
             }
           } else if (startedInBottomZone) {
-            // 하단 영역: 좌→우 = 왼쪽 탭, 우→좌 = 오른쪽 탭
             if (dx > 0) {
               switchCategoryByOffset(-1);
             } else {
               switchCategoryByOffset(1);
             }
           } else {
-            // 중앙·상단 영역: 좌→우 = 리스트 사이드바 열기, 우→좌 = 닫기
             if (dx > 0 && !isSidebarOpen()) {
               openSidebar();
             } else if (dx < 0 && isSidebarOpen() && Math.abs(dx) >= 75) {
@@ -3230,6 +3529,7 @@
 
       workspaceEl.addEventListener('touchcancel', reset, { passive: true });
     })();
+
     settingsCloseBtn.addEventListener('click', closeSettingsModal);
     settingsModalEl.addEventListener('click', (e) => {
       if (e.target === settingsModalEl) closeSettingsModal();
@@ -3264,13 +3564,14 @@
       const targetIdx = Number(jumpBtn.dataset.idx);
       if (!targetDay || Number.isNaN(targetIdx)) return;
       const st = catState();
+      const slideDir = computeWordTransitionDirection(st.currentDayKey, st.currentIndex, targetDay, targetIdx);
       st.currentDayKey = targetDay;
       st.currentIndex = targetIdx;
       isEditMode = false;
       searchInputEl.value = '';
       searchClearEl.style.display = 'none';
       closeQaListModal();
-      renderAll();
+      renderAll(slideDir);
       scrollActiveDayTabIntoView();
       scrollActiveWordIntoView();
       mainContentEl.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3297,13 +3598,14 @@
       const targetIdx = Number(card.dataset.idx);
       if (!targetDay || Number.isNaN(targetIdx)) return;
       const st = catState();
+      const slideDir = computeWordTransitionDirection(st.currentDayKey, st.currentIndex, targetDay, targetIdx);
       st.currentDayKey = targetDay;
       st.currentIndex = targetIdx;
       isEditMode = false;
       searchInputEl.value = '';
       searchClearEl.style.display = 'none';
       closeFavListModal();
-      renderAll();
+      renderAll(slideDir);
       scrollActiveDayTabIntoView();
       scrollActiveWordIntoView();
       mainContentEl.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3412,7 +3714,7 @@
 
     editToggleBtn.addEventListener('click', () => {
       isEditMode = !isEditMode;
-      renderDetail();
+      renderDetail(0);
     });
 
     prevWordBtn.addEventListener('click', () => {
@@ -3421,7 +3723,7 @@
         st.currentIndex--;
         isEditMode = false;
         renderSidebar();
-        renderDetail();
+        renderDetail(-1);
         scrollActiveWordIntoView();
         mainContentEl.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -3436,6 +3738,7 @@
       const readTodayIdx = getReadIndexOnDate(todayKey, todayDateStr);
       const targetIdx = readTodayIdx !== -1 ? readTodayIdx : getNextWordIndexForDay(todayKey);
       const targetWord = cfg.vocabList[todayKey][targetIdx][0];
+      const slideDir = computeWordTransitionDirection(st.currentDayKey, st.currentIndex, todayKey, targetIdx);
 
       lastCheckedDateStr = todayDateStr;
       st.currentDayKey = todayKey;
@@ -3443,7 +3746,7 @@
       isEditMode = false;
       searchInputEl.value = '';
       searchClearEl.style.display = 'none';
-      renderAll();
+      renderAll(slideDir);
       scrollActiveDayTabIntoView();
       scrollActiveWordIntoView();
       mainContentEl.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3461,7 +3764,7 @@
         st.currentIndex++;
         isEditMode = false;
         renderSidebar();
-        renderDetail();
+        renderDetail(1);
         scrollActiveWordIntoView();
         mainContentEl.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -3521,7 +3824,7 @@
         }
       });
 
-      renderAll();
+      renderAll(0);
       scrollActiveWordIntoView();
       closeSettingsModal();
 
@@ -3583,7 +3886,7 @@
             loadDefaultDataForCategory(ck);
             if (ck === currentCatKey) {
               renderSidebar();
-              renderDetail();
+              renderDetail(0);
             }
           };
           s.onerror = () => {};
@@ -3610,9 +3913,8 @@
       if (savedCat && CATEGORIES[savedCat]) currentCatKey = savedCat;
     } catch (_) {}
 
-    syncToTodayAndNextWord(false);
+    syncToTodayAndNextWord(false, 0);
     loadAllCategoryDayScripts();
-  
   </script>
 </body>
 </html>
