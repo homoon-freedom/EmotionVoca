@@ -273,6 +273,38 @@
 }
 .answer-save-btn:hover { filter: brightness(1.06); }
 
+/* 질문 3개 모두 답변 시 하단 명언·좋은 말 점선 라운드 상자 */
+.encouragement-box {
+  margin-top: 22px;
+  padding: 18px 20px;
+  border: 1.5px dashed #16a34a;
+  border-radius: 14px;
+  background: #f0fdf4;
+  text-align: center;
+  animation: encourageFadeIn 0.26s var(--slide-ease);
+}
+
+.encouragement-text {
+  margin: 0;
+  color: #15803d;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.65;
+  text-align: center;
+  word-break: keep-all;
+}
+
+@keyframes encourageFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* 데이터 없음 상태 */
 .pending-box {
   margin-top: 16px; padding: 28px 20px; border-radius: var(--radius-md);
