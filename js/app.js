@@ -250,134 +250,16 @@ function resizeAllAnswerTextareas() {
   bookPageEl.querySelectorAll('.answer-textarea').forEach(autoResizeTextarea);
 }
 
-// 마음·성장·자기계발·심리학 명언/좋은 말 풀 (오늘의 어휘와 연관성 우선 매칭)
-const MIND_GROWTH_QUOTES = [
-  {
-    text: "생각은 우리를 돕는 훌륭한 도구이지만, 주인을 잠 못 들게 할 때는 이미 도구가 아니라 족쇄다.",
-    author: "수전 놀렌-혹세마",
-    tags: ["생각", "과잉", "밤", "독심술", "추측", "판단", "불안", "자기비난", "파국화"]
-  },
-  {
-    text: "평가하지 않고 관찰하는 능력은 인간 지성의 가장 높은 형태다.",
-    author: "지두 크리슈나무르티",
-    tags: ["관찰", "평가", "판단", "사실", "분별", "독심술", "비교", "낙인"]
-  },
-  {
-    text: "우리가 관계에서 겪는 고통의 절반 이상은 상대가 실제로 한 말이 아니라, 내가 지레짐작으로 써 내려간 독심술 대본에서 온다.",
-    author: "아론 벡",
-    tags: ["독심술", "추측", "관계", "오해", "불안", "단정", "의심"]
-  },
-  {
-    text: "완벽주의는 자기 계발이 아니라, 비난과 수치심을 피하기 위해 짊어지고 다니는 20톤짜리 방패다.",
-    author: "브레네 브라운",
-    tags: ["완벽", "실수", "수치심", "부끄럼", "자책", "기준", "자기비난"]
-  },
-  {
-    text: "성급한 확신은 불안을 잠시 잠재워 주지만, 때로는 가장 좋은 가능성을 닫아 버린다.",
-    author: "아리에 크루글란스키",
-    tags: ["불확실", "확신", "불안", "결론", "조급", "판단", "가능성"]
-  },
-  {
-    text: "건강한 경계선은 상대를 밀어내는 차가운 벽이 아니라, 내가 상대를 계속 사랑할 수 있게 돕는 문이다.",
-    author: "네드라 글로버 타왑",
-    tags: ["경계", "관계", "거절", "연결", "존중", "자율", "착한"]
-  },
-  {
-    text: "충분히 슬퍼할 시간을 허락받은 상실만이, 마침내 따뜻한 기억으로 남아 다시 삶을 걷게 한다.",
-    author: "엘리자베스 퀴블러 로스",
-    tags: ["슬픔", "애도", "상실", "이별", "회복", "치유", "위로"]
-  },
-  {
-    text: "강한 대나무는 바람에 부러지지 않기 위해 버티는 것이 아니라, 휘어졌다가 다시 일어서는 탄력을 품고 있다.",
-    author: "앤 마스텐",
-    tags: ["회복탄력성", "탄력", "일어섬", "용기", "시련", "성장", "다짐"]
-  },
-  {
-    text: "행복은 거대한 사건의 횟수가 아니라, 지금 눈앞의 작은 기쁨을 얼마나 깊이 맛보느냐로 결정된다.",
-    author: "프레드 브라이언트",
-    tags: ["기쁨", "세이보링", "감사", "놀이", "행복", "일상", "평온"]
-  },
-  {
-    text: "왜 살아야 하는지 아는 사람은 거의 어떤 '어떻게'도 견뎌 낼 수 있다.",
-    author: "빅터 프랭클",
-    tags: ["의미", "목적", "소명", "가치", "성장", "비전", "희망"]
-  },
-  {
-    text: "인간이 가장 생기 있게 살아 숨 쉬는 순간은 '해야 해서'가 아니라 '내가 선택해서' 움직일 때다.",
-    author: "에드워드 데시",
-    tags: ["자율", "선택", "주도", "자유", "의지", "자기결정"]
-  },
-  {
-    text: "마음이 안전하다고 느낄 때 비로소 사람은 방어를 내리고 배움과 사랑으로 나아갈 수 있다.",
-    author: "스티븐 포지스",
-    tags: ["안전", "안정", "휴식", "돌봄", "평온", "이완", "회복"]
-  },
-  {
-    text: "평화는 바깥 세상의 소음이 완전히 멈출 때가 아니라, 내 안의 싸움을 멈출 때 시작된다.",
-    author: "틱낫한",
-    tags: ["평화", "평온", "조화", "균형", "고요", "내려놓음"]
-  },
-  {
-    text: "비교는 기쁨의 도둑이다. 남의 시계에 내 하루를 맞추는 순간, 지금 내가 걸어온 귀한 길마저 초라해진다.",
-    author: "시어도어 루스벨트",
-    tags: ["비교", "서열", "속도", "자존", "나만의", "성장"]
-  },
-  {
-    text: "모든 아침은 어제의 실수를 덮고 새 문장을 쓰기에 충분한 백지다.",
-    author: "랄프 왈도 에머슨",
-    tags: ["시작", "용기", "내일", "희망", "새로움", "재도약"]
+// 1,456개 오늘의 자기응원 한마디 매칭
+function selectDailyAffirmation(catKey, key, wordTitle) {
+  const map = (typeof DAILY_AFFIRMATIONS_1456 !== 'undefined' && DAILY_AFFIRMATIONS_1456[catKey])
+    ? DAILY_AFFIRMATIONS_1456[catKey]
+    : null;
+  if (map && map[key]) {
+    return `"${map[key]}"`;
   }
-];
-
-function selectMindGrowthQuote(catKey, dayKey, wordTitle, origText, entry) {
   const safeWord = String(wordTitle || '').trim();
-  const safeOrig = String(origText || '').trim();
-  const originText = String(entry?.origin || '').trim();
-  const essayText = String(entry?.essay || '').trim();
-  const dayMeta = getDayMeta(dayKey, catKey);
-  const themeText = String(dayMeta?.theme || '').trim();
-
-  // 오늘의 어휘 본문에 이미 명언이 있다면 우선 활용하되 중복 문장이면 풀에서 선택
-  const entryQuote = String(entry?.quote || '').replace(/^[“"]|[”"]$/g, '').trim();
-  const corpus = `${safeWord} ${safeOrig} ${themeText} ${originText} ${essayText}`.toLowerCase();
-
-  let bestItem = null;
-  let bestScore = -1;
-
-  MIND_GROWTH_QUOTES.forEach((qItem, idx) => {
-    let score = 0;
-    (qItem.tags || []).forEach(tag => {
-      const t = String(tag).toLowerCase();
-      if (!t) return;
-      if (safeWord.toLowerCase().includes(t) || t.includes(safeWord.toLowerCase())) score += 5;
-      if (themeText.toLowerCase().includes(t)) score += 3;
-      if (originText.toLowerCase().includes(t)) score += 2;
-      if (essayText.toLowerCase().includes(t)) score += 1;
-    });
-
-    // 카테고리 성향 가중치
-    if (catKey === 'emotion' && (qItem.tags.includes('불안') || qItem.tags.includes('슬픔') || qItem.tags.includes('기쁨') || qItem.tags.includes('평온'))) {
-      score += 1;
-    } else if (catKey === 'needs' && (qItem.tags.includes('의미') || qItem.tags.includes('자율') || qItem.tags.includes('안전') || qItem.tags.includes('평화'))) {
-      score += 1;
-    } else if (catKey === 'judge' && (qItem.tags.includes('관찰') || qItem.tags.includes('평가') || qItem.tags.includes('판단') || qItem.tags.includes('독심술') || qItem.tags.includes('비교'))) {
-      score += 1;
-    }
-
-    const tieBreaker = ((safeWord.charCodeAt(0) || 0) + idx) % 3 * 0.1;
-    const totalScore = score + tieBreaker;
-    if (totalScore > bestScore) {
-      bestScore = totalScore;
-      bestItem = qItem;
-    }
-  });
-
-  if (entryQuote && bestScore < 3 && !corpus.includes(entryQuote.slice(0, 8).toLowerCase())) {
-    return entry.author ? `"${entryQuote}" — ${entry.author}` : `"${entryQuote}"`;
-  }
-
-  const chosen = bestItem || MIND_GROWTH_QUOTES[0];
-  return `"${chosen.text}" — ${chosen.author}`;
+  return `"오늘 '${safeWord}'의 마음을 들여다본 것만으로도 참 잘했어, 오늘 하루도 내 편이 되어 씩씩하게 걸어가자."`;
 }
 
 function areAllThreeQuestionsAnswered(items, questionsArr) {
@@ -397,12 +279,11 @@ function syncEncouragementBox(key, questionsArr) {
   const items = textareas.map(ta => ta.value);
   const st = catState();
   const list = catCfg().vocabList[st.currentDayKey] || [];
-  const [wordTitle, origText] = list[st.currentIndex] || ['', ''];
-  const entry = getEntry(key);
+  const [wordTitle] = list[st.currentIndex] || [''];
 
   if (areAllThreeQuestionsAnswered(items, questionsArr)) {
-    const quoteLine = selectMindGrowthQuote(currentCatKey, st.currentDayKey, wordTitle, origText, entry);
-    boxEl.innerHTML = `<p class="encouragement-text">${escapeHtml(quoteLine)}</p>`;
+    const line = selectDailyAffirmation(currentCatKey, key, wordTitle);
+    boxEl.innerHTML = `<p class="encouragement-text">${escapeHtml(line)}</p>`;
     boxEl.style.display = 'block';
   } else {
     boxEl.innerHTML = '';
