@@ -39,7 +39,7 @@
   --radius-lg: 14px;
   --radius-md: 10px;
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-  --sidebar-width: 60vw;
+  --sidebar-width: 20vw;
   --slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -152,7 +152,7 @@ html, body {
 
 /* 중소형 태블릿 세로 화면 보정 (741px ~ 920px) */
 @media (max-width: 920px) and (min-width: 741px) {
-  :root { --sidebar-width: 60vw; }
+  :root { --sidebar-width: 20vw; }
   .page-toolbar { padding: 12px 20px 10px; }
   .book-page { --page-pad-x: 24px; padding: 0 var(--page-pad-x) 40px; }
   .book-title-wrap { padding: 16px var(--page-pad-x) 13px; }
@@ -235,3 +235,6 @@ html, body {
     transition: none !important;
   }
 }
+```[cite: 2]
+
+20% 폭에서 사이드바 내부 글자나 검색창 배치가 좁게 느껴진다면 알려 주세요. 항목 표시 방식도 깔끔하게 다듬어 드릴게요.
