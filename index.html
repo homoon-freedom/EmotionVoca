@@ -1,195 +1,365 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>마음의 52주 · 어휘·감정·욕구·판단</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/theme.css" />
-  <link rel="stylesheet" href="./css/layout.css" />
-  <link rel="stylesheet" href="./css/components.css" />
-</head>
-<body data-category="word">
-  <div class="app-shell">
-    <!-- 최상단 폴더형 4개 카테고리 탭 (어휘 · 감정 · 욕구 · 판단) -->
-    <nav class="cat-tabs-strip" id="categoryTabs" aria-label="주제 선택">
-      <button type="button" class="cat-tab active" data-cat="word" aria-selected="true">어휘</button>
-      <button type="button" class="cat-tab" data-cat="emotion" aria-selected="false">감정</button>
-      <button type="button" class="cat-tab" data-cat="needs" aria-selected="false">욕구</button>
-      <button type="button" class="cat-tab" data-cat="judge" aria-selected="false">판단</button>
-    </nav>
+.app-shell { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
 
-    <!-- 상단 헤더: 요일 탭 (요일 영역을 좌→우 스와이프 시 설정 버튼 표시) -->
-    <header class="top-header" id="topHeader">
-      <div class="header-bar">
-        <div class="header-util-fixed" id="headerUtilFixed" aria-label="설정 메뉴" aria-hidden="true">
-          <button type="button" class="tab-util-btn" id="settingsBtn" aria-label="설정 열기" tabindex="-1">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-            <span class="tab-util-label">설정</span>
-          </button>
-        </div>
-        <nav class="day-tabs-wrap" id="dayTabs" aria-label="요일 선택"></nav>
-      </div>
-      <input type="file" id="jsonFileInput" accept=".json,application/json" multiple style="display:none;" />
-    </header>
+/* 최상단 폴더형 카테고리 탭 바 (어휘 · 감정 · 욕구 · 판단) */
+.cat-tabs-strip {
+  background: var(--cat-strip-bg);
+  padding: 8px 14px 0 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 32;
+  user-select: none;
+}
 
-    <!-- 통합 워크스페이스: 태블릿·PC는 좌측 고정 사이드바 / 모바일은 좌측 드로어 사이드바 -->
-    <div class="workspace" id="workspace">
-      <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+.cat-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  padding: 8px 22px 7px;
+  border: none;
+  border-radius: 12px 12px 0 0;
+  background: var(--tab-bg);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  opacity: 0.78;
+  transform: translateY(1px);
+  box-shadow: inset 0 -4px 7px rgba(0, 0, 0, 0.22);
+  transition: opacity 0.22s var(--slide-ease), transform 0.22s var(--slide-ease), padding 0.22s var(--slide-ease), box-shadow 0.22s var(--slide-ease);
+}
+.cat-tab[data-cat="word"]    { --tab-bg: #101828; }
+.cat-tab[data-cat="emotion"] { --tab-bg: #15803d; }
+.cat-tab[data-cat="needs"]   { --tab-bg: #1d4ed8; }
+.cat-tab[data-cat="judge"]   { --tab-bg: #cf4e0a; }
 
-      <aside class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-          <div class="sidebar-day-title">
-            <span class="sidebar-day-label" id="sidebarDayLabel">일요일 어휘</span>
-            <div class="sidebar-header-right">
-              <span class="sidebar-count-pill" id="sidebarCountPill">0 / 52</span>
-              <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="목록 닫기">&times;</button>
-            </div>
-          </div>
-          <div class="search-box">
-            <input type="text" class="search-input" id="searchInput" placeholder="현재 요일 어휘 검색..." autocomplete="off" />
-            <button type="button" class="search-clear" id="searchClear" aria-label="검색어 지우기">&times;</button>
-          </div>
-        </div>
-        <div class="word-list" id="wordList"></div>
-      </aside>
+.cat-tab:hover:not(.active) {
+  opacity: 0.94;
+  transform: translateY(0);
+}
 
-      <main class="main-content" id="mainContent">
-        <div class="content-container">
-          <div class="page-toolbar">
-            <div class="toolbar-meta">
-              <span class="toolbar-day-pill" id="toolbarDayPill">일요일</span>
-              <span class="toolbar-theme" id="toolbarTheme"></span>
-            </div>
-            <div class="nav-prev-next">
-              <button type="button" class="nav-order-btn" id="navOrder" title="클릭하여 읽음 표시 전환">01 / 52</button>
-              <button type="button" class="nav-btn edit-btn" id="editToggleBtn">편집</button>
-              <button type="button" class="nav-btn" id="prevWordBtn">이전</button>
-              <button type="button" class="nav-btn today-btn" id="todayWordBtn" title="오늘 요일 및 오늘 단어로 이동">오늘</button>
-              <button type="button" class="nav-btn" id="nextWordBtn">다음</button>
-              <button type="button" class="nav-btn list-btn" id="qaListBtn" title="질문·답변 목록 보기">목록</button>
-              <button type="button" class="nav-btn fav-list-btn" id="favListBtn" title="즐겨찾기 보기" aria-label="즐겨찾기 보기">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                </svg>
-              </button>
-            </div>
-          </div>
+/* 선택된 탭: 하단 요일 헤더 바와 동일 배경색으로 경계선 없이 부드럽게 일체화 */
+.cat-tab.active {
+  opacity: 1;
+  z-index: 6;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  margin-bottom: -1px;
+  transform: translateY(0);
+  box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.10);
+}
 
-          <div class="book-page-viewport" id="bookPageViewport">
-            <article class="book-page" id="bookPage"></article>
-          </div>
-        </div>
-      </main>
-    </div>
-  </div>
+/* 폴더 탭 하단 바깥쪽 부드러운 곡선 연결 */
+.cat-tab.active::before,
+.cat-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  z-index: 2;
+}
+.cat-tab.active::before {
+  left: -11px;
+  background: radial-gradient(circle at 0 0, transparent 10.6px, var(--tab-bg) 11px);
+}
+.cat-tab.active::after {
+  right: -11px;
+  background: radial-gradient(circle at 100% 0, transparent 10.6px, var(--tab-bg) 11px);
+}
 
-  <!-- 설정 모달 (백업 & 저장하기) -->
-  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 class="modal-title" id="settingsModalTitle">설정</h2>
-        <button type="button" class="modal-close" id="settingsCloseBtn" aria-label="닫기">&times;</button>
-      </div>
-      <div class="modal-status-group">
-        <div class="modal-status">
-          <span id="storageLabel">저장된 어휘 데이터</span>
-          <strong id="storagePill">0 / 364</strong>
-        </div>
-        <div class="modal-status">
-          <span id="readLabel">읽은 어휘</span>
-          <strong id="readCountPill">0 / 364</strong>
-        </div>
-        <div class="modal-status">
-          <span id="favLabel">즐겨찾기 어휘</span>
-          <strong id="favCountPill">0개</strong>
-        </div>
-        <div class="modal-status">
-          <span>작성한 질문 답변</span>
-          <strong id="answerCountPill">0개</strong>
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="modal-action-btn btn-backup" id="exportBtn">
-          <span class="modal-action-title" id="exportBtnTitle">현재 탭 백업 (JSON 저장하기)</span>
-          <span class="modal-action-desc" id="exportBtnDesc">현재 탭의 본문, 읽음·즐겨찾기 기록, 질문 답변을 JSON 파일로 내보냅니다.</span>
-        </button>
-        <button type="button" class="modal-action-btn btn-backup-all" id="exportAllBtn">
-          <span class="modal-action-title">전체 4개 탭 통합 백업 (JSON 저장하기)</span>
-          <span class="modal-action-desc">어휘·감정·욕구·판단 전체 기록을 하나의 JSON 파일로 백업합니다.</span>
-        </button>
-        <button type="button" class="modal-action-btn btn-import" id="importBtn">
-          <span class="modal-action-title">저장하기 (JSON 파일 불러오기)</span>
-          <span class="modal-action-desc">단일 탭 JSON 또는 4개 탭 통합 백업 JSON을 브라우저에 불러옵니다.</span>
-        </button>
-      </div>
-    </div>
-  </div>
+/* 상단 헤더 (일~토요일 탭 · 우측 스와이프 시 좌측 설정 버튼 표시) — 활성 카테고리 탭색과 동일 배경 */
+.top-header {
+  background: var(--header-bg);
+  color: #ffffff;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--header-border);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 30;
+  user-select: none;
+  transition: background-color 0.24s var(--slide-ease), border-color 0.24s var(--slide-ease);
+}
 
-  <!-- 질문 · 답변 목록 모달 -->
-  <div class="modal-backdrop" id="qaListModal" role="dialog" aria-modal="true" aria-labelledby="qaListModalTitle">
-    <div class="qa-modal-card">
-      <div class="qa-modal-top">
-        <div class="qa-modal-header">
-          <div class="qa-modal-title-wrap">
-            <h2 class="modal-title" id="qaListModalTitle">어휘 · 질문 · 답변 목록</h2>
-            <span class="qa-modal-count" id="qaListCountBadge">0개</span>
-          </div>
-          <button type="button" class="modal-close" id="qaListCloseBtn" aria-label="닫기">&times;</button>
-        </div>
-        <div class="qa-modal-controls">
-          <div class="qa-filter-tabs" id="qaFilterTabs">
-            <button type="button" class="qa-filter-btn active" data-filter="answered" id="qaFilterAnswered">답변한 항목 (0)</button>
-            <button type="button" class="qa-filter-btn" data-filter="day" id="qaFilterDay">현재 요일 (52)</button>
-            <button type="button" class="qa-filter-btn" data-filter="all" id="qaFilterAll">전체 (364)</button>
-          </div>
-          <div class="qa-search-wrap">
-            <input type="text" class="qa-search-input" id="qaSearchInput" placeholder="단어·질문·답변 검색..." autocomplete="off" />
-            <button type="button" class="qa-search-clear" id="qaSearchClear" aria-label="검색어 지우기">&times;</button>
-          </div>
-        </div>
-      </div>
-      <div class="qa-modal-body" id="qaListBody"></div>
-    </div>
-  </div>
+.header-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  overflow: hidden;
+}
 
-  <!-- 즐겨찾기 모달 -->
-  <div class="modal-backdrop" id="favListModal" role="dialog" aria-modal="true" aria-labelledby="favListModalTitle">
-    <div class="fav-modal-card">
-      <div class="fav-modal-top">
-        <div class="fav-modal-header">
-          <div class="fav-modal-title-wrap">
-            <span class="fav-modal-title-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-              </svg>
-            </span>
-            <h2 class="modal-title" id="favListModalTitle">즐겨찾기 어휘</h2>
-            <span class="fav-modal-count" id="favListCountBadge">0개</span>
-          </div>
-          <button type="button" class="modal-close" id="favListCloseBtn" aria-label="닫기">&times;</button>
-        </div>
-        <div class="qa-search-wrap">
-          <input type="text" class="qa-search-input" id="favSearchInput" placeholder="즐겨찾기 검색..." autocomplete="off" />
-          <button type="button" class="qa-search-clear" id="favSearchClear" aria-label="검색어 지우기">&times;</button>
-        </div>
-      </div>
-      <div class="fav-modal-body" id="favListBody"></div>
-    </div>
-  </div>
+.header-util-fixed {
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  max-width: 0;
+  opacity: 0;
+  margin-right: 0;
+  padding-right: 0;
+  padding-bottom: 2px;
+  border-right: 1px solid transparent;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateX(-14px);
+  position: relative;
+  z-index: 2;
+  transition:
+    max-width 0.28s var(--slide-ease),
+    opacity 0.22s ease,
+    margin-right 0.28s var(--slide-ease),
+    padding-right 0.28s var(--slide-ease),
+    transform 0.28s var(--slide-ease),
+    border-color 0.2s ease;
+}
+.header-util-fixed.is-revealed {
+  max-width: 72px;
+  opacity: 1;
+  margin-right: 6px;
+  padding-right: 6px;
+  border-right-color: rgba(255, 255, 255, 0.18);
+  pointer-events: auto;
+  transform: translateX(0);
+}
 
-  <div class="toast" id="toast"></div>
+.day-tabs-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+  display: flex; align-items: stretch; gap: 6px;
+  overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.day-tabs-wrap::-webkit-scrollbar { display: none; }
 
-<script src="./js/data-categories.js"></script>
-<script src="./js/affirmations-1456.js"></script>
-<script src="./js/storage.js"></script>
-<script src="./js/ui-modals.js"></script>
-<script src="./js/gestures.js"></script>
-<script src="./js/app.js"></script>
-</body>
-</html>
+.day-tab {
+  flex: 1 0 auto; min-width: 72px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 8px 10px; border-radius: 9px;
+  border: 1px solid var(--day-tab-border);
+  background: var(--day-tab-bg);
+  color: var(--day-tab-text);
+  font-family: inherit; cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.22s var(--slide-ease), transform 0.18s var(--slide-ease);
+}
+.day-tab:hover { background: var(--day-tab-hover); color: #ffffff; }
+.day-tab.active {
+  background: var(--day-tab-active-bg);
+  border-color: var(--day-tab-active-border);
+  color: var(--day-tab-active-text);
+  box-shadow: 0 3px 10px var(--day-tab-active-shadow);
+}
+.day-tab-name { font-size: 14px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.day-tab-sub { font-size: 10.5px; opacity: 0.88; font-weight: 500; white-space: nowrap; }
+.day-tab.active .day-tab-sub { opacity: 0.92; font-weight: 600; }
+
+.tab-util-btn {
+  flex: 0 0 auto; min-width: 52px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 7px 10px; border-radius: 9px;
+  border: 1px solid var(--util-btn-border);
+  background: var(--util-btn-bg);
+  color: #ffffff; font-family: inherit; cursor: pointer;
+  transition: all 0.16s ease;
+}
+.tab-util-btn:hover { background: var(--util-btn-hover); color: #ffffff; }
+.tab-util-btn.is-active {
+  background: var(--util-btn-active);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+.tab-util-label { font-size: 10px; font-weight: 600; line-height: 1; opacity: 0.95; }
+
+/* 기본(태블릿·PC) 레이아웃: 좌측 고정 사이드바(화면 약 60%) + 우측 본문 */
+.workspace {
+  display: flex; flex-direction: row; flex: 1; min-height: 0;
+  position: relative; overflow: hidden;
+  touch-action: pan-y;
+}
+
+.sidebar-backdrop {
+  display: none; position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.45); z-index: 35;
+  opacity: 0;
+  transition: opacity 0.3s var(--slide-ease);
+}
+.sidebar-backdrop.is-dragging {
+  transition: none;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-light);
+  display: flex; flex-direction: column; flex-shrink: 0;
+  z-index: 20;
+  will-change: transform, margin-left;
+  transition: margin-left 0.32s var(--slide-ease), transform 0.34s var(--slide-ease);
+}
+.sidebar.is-dragging {
+  transition: none !important;
+}
+.sidebar.collapsed {
+  margin-left: calc(var(--sidebar-width) * -1);
+}
+
+.sidebar-header {
+  padding: 14px 14px 10px;
+  border-bottom: 1px solid var(--border-light);
+  background: #ffffff;
+}
+.sidebar-day-title {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+}
+.sidebar-day-label { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.sidebar-header-right { display: flex; align-items: center; gap: 6px; }
+.sidebar-count-pill {
+  font-size: 11px; font-weight: 700; background: #f0fdf4;
+  color: #15803d; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid #bbf7d0;
+}
+.sidebar-close-btn {
+  display: none;
+  border: none; background: #f1f5f9; color: var(--text-secondary);
+  width: 28px; height: 28px; border-radius: 7px;
+  font-size: 18px; line-height: 1; cursor: pointer;
+  align-items: center; justify-content: center;
+}
+.sidebar-close-btn:hover { background: #e2e8f0; color: var(--text-primary); }
+
+.search-box { position: relative; width: 100%; }
+.search-input {
+  width: 100%; padding: 8px 30px 8px 12px; border-radius: var(--radius-md);
+  border: 1px solid var(--border-light); background: #f8fafc;
+  color: var(--text-primary); font-size: 16px; font-family: inherit; outline: none;
+}
+.search-input:focus { border-color: var(--book-teal); background: #ffffff; }
+.search-clear {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  border: none; background: transparent; color: var(--text-muted);
+  font-size: 16px; cursor: pointer; display: none; padding: 4px;
+}
+
+.word-list { flex: 1; overflow-y: auto; padding: 10px 10px 24px; -webkit-overflow-scrolling: touch; }
+
+/* 본문 영역 및 부드러운 페이지 슬라이딩 */
+.main-content {
+  flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 0 0 48px;
+  -webkit-overflow-scrolling: touch;
+  background: #ffffff;
+  position: relative;
+}
+.content-container {
+  width: 100%; max-width: 100%; margin: 0;
+  display: flex; flex-direction: column; gap: 0;
+  position: relative;
+}
+.page-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  padding: 14px 28px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  background: #ffffff;
+  position: relative;
+  z-index: 15;
+}
+.toolbar-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.toolbar-day-pill {
+  background: var(--toolbar-pill-bg); color: #ffffff; font-size: 12px;
+  font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  transition: background-color 0.24s var(--slide-ease);
+}
+.toolbar-theme { font-size: 13.5px; font-weight: 600; color: var(--text-secondary); }
+
+.nav-prev-next { display: flex; align-items: center; gap: 6px; }
+.nav-order-btn {
+  padding: 5px 10px; border-radius: 8px;
+  border: 1px solid var(--border-light); background: #f8fafc;
+  color: var(--text-secondary); font-size: 12.5px; font-weight: 700;
+  font-family: inherit; cursor: pointer; margin-right: 2px;
+  transition: all 0.16s ease;
+}
+.nav-order-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+.nav-order-btn.is-read {
+  background: var(--accent-green); border-color: #15803d;
+  color: #ffffff; box-shadow: 0 1px 4px rgba(22, 163, 74, 0.28);
+}
+
+.nav-btn {
+  padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-light);
+  background: #ffffff; color: var(--text-primary); font-size: 13px;
+  font-weight: 600; font-family: inherit; cursor: pointer; box-shadow: var(--shadow-sm);
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+.nav-btn:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
+.nav-btn:active:not(:disabled) { transform: scale(0.97); }
+.nav-btn:disabled { opacity: 0.4; cursor: default; }
+.nav-btn.edit-btn { border-color: #c7d2fe; background: #eef2ff; color: #3730a3; }
+.nav-btn.today-btn { border-color: var(--book-teal-line); background: #f8fafc; color: var(--book-teal); }
+.nav-btn.today-btn:hover:not(:disabled) { background: #f1f5f9; border-color: var(--book-teal); }
+.nav-btn.list-btn { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
+.nav-btn.list-btn:hover:not(:disabled) { background: #dcfce7; border-color: #86efac; }
+.nav-btn.fav-list-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 6px 10px;
+  border-color: #fecdd3; background: #fff1f2; color: #e11d48;
+}
+.nav-btn.fav-list-btn:hover:not(:disabled) { background: #ffe4e6; border-color: #fda4af; }
+.nav-btn.fav-list-btn .fav-btn-count {
+  font-size: 11.5px; font-weight: 700; line-height: 1;
+}
+
+.book-page-viewport {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.book-page {
+  --page-pad-x: 34px;
+  background: #ffffff;
+  border: none;
+  border-radius: 0;
+  padding: 0 var(--page-pad-x) 46px;
+  box-shadow: none;
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* 이전 페이지가 빠져나가는 고스트 레이어 */
+.book-page-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: #ffffff;
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+.book-page-ghost .book-title-wrap {
+  position: relative;
+  top: auto;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 카테고리 탭 드래그 실시간 반응 */
+.workspace.is-cat-dragging .main-content {
+  transition: none !important;
+}
+
+
